@@ -25,6 +25,7 @@ func (e *Error) Error() string {
 var (
 	ErrEmptyOwner             = &Error{Kind: KindInvalidInput, Message: "owner must not be empty"}
 	ErrNegativeInitialBalance = &Error{Kind: KindInvalidInput, Message: "initial_balance must not be negative"}
+	ErrMissingAccountID       = &Error{Kind: KindInvalidInput, Message: "from_account_id and to_account_id are required"}
 	ErrNonPositiveAmount      = &Error{Kind: KindInvalidInput, Message: "amount must be greater than zero"}
 	ErrSameAccount            = &Error{Kind: KindInvalidInput, Message: "from_account_id and to_account_id must be different"}
 

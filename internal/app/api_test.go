@@ -194,6 +194,8 @@ func TestAPIErrors(t *testing.T) {
 		{"transfer: zero amount", http.MethodPost, "/transfers", transfer(from, to, 0), http.StatusBadRequest},
 		{"transfer: negative amount", http.MethodPost, "/transfers", transfer(from, to, -10), http.StatusBadRequest},
 		{"transfer: same account", http.MethodPost, "/transfers", transfer(from, from, 10), http.StatusBadRequest},
+		{"transfer: missing account ids", http.MethodPost, "/transfers", `{"amount":5}`, http.StatusBadRequest},
+		{"transfer: empty source id", http.MethodPost, "/transfers", transfer("", to, 10), http.StatusBadRequest},
 		{"transfer: invalid input wins over unknown account", http.MethodPost, "/transfers", transfer("acc_404", "acc_404", 10), http.StatusBadRequest},
 		{"transfer: unknown source", http.MethodPost, "/transfers", transfer("acc_404", to, 10), http.StatusNotFound},
 		{"transfer: unknown destination", http.MethodPost, "/transfers", transfer(from, "acc_404", 10), http.StatusNotFound},

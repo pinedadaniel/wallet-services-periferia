@@ -95,6 +95,7 @@ func TestExecuteValidatesInputBeforeReachingStorage(t *testing.T) {
 	}{
 		{name: "same account", in: Input{FromAccountID: "acc_404", ToAccountID: "acc_404", Amount: 10}, wantErr: domain.ErrSameAccount},
 		{name: "negative amount", in: Input{FromAccountID: "acc_404", ToAccountID: "acc_405", Amount: -1}, wantErr: domain.ErrNonPositiveAmount},
+		{name: "missing account id", in: Input{ToAccountID: "acc_404", Amount: 10}, wantErr: domain.ErrMissingAccountID},
 	}
 
 	for _, tt := range tests {
