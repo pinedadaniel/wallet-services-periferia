@@ -92,13 +92,17 @@ func TestTransferWithInsufficientFunds(t *testing.T) {
 
 // Many simultaneous transfers, including opposite directions over the same
 // accounts: no money is created or lost, no balance goes negative and the
-// service does not deadlock.
+// service does not deadlock. Balance reads and account creation run at the
+// same time so the race detector also covers the read and index paths.
 func TestConcurrentTransfersPreserveTotalBalance(t *testing.T) {
 	const (
-		numAccounts       = 5
-		initialBalance    = 1000
-		workers           = 40
-		transfersByWorker = 100
+		numAccounts        = 5
+		initialBalance     = 1000
+		workers            = 40
+		transfersByWorker  = 100
+		readers            = 8
+		creators           = 4
+		accountsPerCreator = 25
 	)
 
 	api := app.NewHandler()
@@ -135,6 +139,42 @@ func TestConcurrentTransfersPreserveTotalBalance(t *testing.T) {
 		}()
 	}
 
+	for r := range readers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range transfersByWorker {
+				res := call(api, http.MethodGet, "/accounts/"+ids[(r+i)%numAccounts], "")
+				var account accountBody
+				if err := json.NewDecoder(res.Body).Decode(&account); res.Code != http.StatusOK || err != nil {
+					t.Errorf("read during transfers: status %d, decode error %v", res.Code, err)
+					return
+				}
+				if account.Balance < 0 {
+					t.Errorf("observed negative balance %d on %s", account.Balance, account.ID)
+				}
+			}
+		}()
+	}
+
+	created := make(chan string, creators*accountsPerCreator)
+	for c := range creators {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range accountsPerCreator {
+				res := call(api, http.MethodPost, "/accounts",
+					fmt.Sprintf(`{"owner":"new-%d-%d","initial_balance":0}`, c, i))
+				var account accountBody
+				if err := json.NewDecoder(res.Body).Decode(&account); res.Code != http.StatusCreated || err != nil {
+					t.Errorf("create during transfers: status %d, decode error %v", res.Code, err)
+					return
+				}
+				created <- account.ID
+			}
+		}()
+	}
+
 	done := make(chan struct{})
 	go func() {
 		wg.Wait()
@@ -165,6 +205,18 @@ func TestConcurrentTransfersPreserveTotalBalance(t *testing.T) {
 	}
 	if want := int64(numAccounts * initialBalance); total != want {
 		t.Errorf("total balance = %d, want %d", total, want)
+	}
+
+	close(created)
+	seen := make(map[string]bool)
+	for id := range created {
+		if seen[id] {
+			t.Errorf("account id %s was assigned twice", id)
+		}
+		seen[id] = true
+	}
+	if len(seen) != creators*accountsPerCreator {
+		t.Errorf("created %d accounts concurrently, want %d", len(seen), creators*accountsPerCreator)
 	}
 }
 
