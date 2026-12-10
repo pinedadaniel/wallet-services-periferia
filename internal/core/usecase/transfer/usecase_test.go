@@ -79,7 +79,6 @@ func TestExecuteFailuresLeaveBalancesUntouched(t *testing.T) {
 	}
 }
 
-// spyRepository records whether storage was reached.
 type spyRepository struct{ called bool }
 
 func (s *spyRepository) UpdatePair(context.Context, string, string, func(from, to *domain.Account) error) error {
@@ -88,8 +87,7 @@ func (s *spyRepository) UpdatePair(context.Context, string, string, func(from, t
 }
 
 func TestExecuteValidatesInputBeforeReachingStorage(t *testing.T) {
-	// Invalid input must be reported as such even if the accounts do not
-	// exist, which is only guaranteed if storage is never reached.
+	// Accounts do not exist: invalid input must still win over not found.
 	tests := []struct {
 		name    string
 		in      Input

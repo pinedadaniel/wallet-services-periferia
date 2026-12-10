@@ -13,9 +13,6 @@ import (
 	"github.com/pinedadaniel/wallet-service/internal/app"
 )
 
-// These tests exercise the API end to end through the production wiring
-// (router, handlers, use cases and in-memory repository).
-
 type accountBody struct {
 	ID      string `json:"id"`
 	Owner   string `json:"owner"`
@@ -93,10 +90,9 @@ func TestTransferWithInsufficientFunds(t *testing.T) {
 	assertBalance(t, api, to, 500)
 }
 
-// TestConcurrentTransfersPreserveTotalBalance fires many simultaneous
-// transfers, including opposite directions over the same pair of accounts,
-// and verifies that money is neither created nor destroyed, that no balance
-// goes negative and that the service does not deadlock.
+// Many simultaneous transfers, including opposite directions over the same
+// accounts: no money is created or lost, no balance goes negative and the
+// service does not deadlock.
 func TestConcurrentTransfersPreserveTotalBalance(t *testing.T) {
 	const (
 		numAccounts       = 5

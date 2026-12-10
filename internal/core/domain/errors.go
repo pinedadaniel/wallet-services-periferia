@@ -1,22 +1,18 @@
 package domain
 
-// Kind classifies domain errors so outer layers can react to a whole family
-// of failures (for example, mapping them to an HTTP status) without knowing
-// every individual error.
+// Kind lets outer layers handle a whole family of errors (e.g. map it to an
+// HTTP status) without knowing each individual error.
 type Kind int
 
 const (
-	// KindInvalidInput means the request itself is malformed or violates a
-	// basic invariant, regardless of the current state of the system.
 	KindInvalidInput Kind = iota + 1
-	// KindNotFound means a referenced entity does not exist.
 	KindNotFound
-	// KindRuleViolation means the request is well formed but cannot be
-	// fulfilled given the current state (for example, insufficient funds).
+	// KindRuleViolation: well-formed request that the current state cannot
+	// satisfy, such as insufficient funds.
 	KindRuleViolation
 )
 
-// Error is a domain error with a stable, client-safe message.
+// Error messages are safe to show to clients.
 type Error struct {
 	Kind    Kind
 	Message string

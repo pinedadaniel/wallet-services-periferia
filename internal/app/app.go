@@ -1,5 +1,5 @@
-// Package app is the composition root: it builds the dependency graph and
-// runs the HTTP server.
+// Package app is the composition root: it wires dependencies and runs the
+// HTTP server.
 package app
 
 import (
@@ -14,11 +14,10 @@ import (
 	"github.com/pinedadaniel/wallet-service/pkg/idgen"
 )
 
-// Addr is the address the service listens on, fixed by the API contract.
-const Addr = ":8080"
+const Addr = ":8080" // fixed by the API contract
 
-// NewHandler wires every dependency and returns the API handler with fresh,
-// empty in-memory state.
+// NewHandler returns the API with fresh in-memory state; tests use it to
+// exercise the exact production wiring.
 func NewHandler() http.Handler {
 	accounts := memory.NewAccountRepository()
 
@@ -31,7 +30,6 @@ func NewHandler() http.Handler {
 	})
 }
 
-// Run starts the HTTP server and blocks until it stops.
 func Run() error {
 	server := &http.Server{
 		Addr:              Addr,

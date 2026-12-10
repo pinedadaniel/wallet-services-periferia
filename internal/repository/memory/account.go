@@ -8,29 +8,24 @@ import (
 	"github.com/pinedadaniel/wallet-service/internal/core/domain"
 )
 
-// accountEntry guards a single account with its own lock, so operations on
-// unrelated accounts never contend with each other.
+// One lock per account, so operations on unrelated accounts never contend.
 type accountEntry struct {
 	mu      sync.Mutex
 	account domain.Account
 }
 
-// AccountRepository stores accounts in memory.
-//
-// Locking has two levels: index guards the map itself (which accounts exist)
-// and each accountEntry guards its balance. Entries are never removed, so a
-// pointer obtained from the index stays valid after releasing the index lock.
+// Locking has two levels: index guards the map (which accounts exist) and
+// each entry guards its own balance. Entries are never removed, so a pointer
+// read from the index stays valid after releasing the index lock.
 type AccountRepository struct {
 	index    sync.RWMutex
 	accounts map[string]*accountEntry
 }
 
-// NewAccountRepository returns an empty repository.
 func NewAccountRepository() *AccountRepository {
 	return &AccountRepository{accounts: make(map[string]*accountEntry)}
 }
 
-// Save stores a new account.
 func (r *AccountRepository) Save(_ context.Context, account domain.Account) error {
 	r.index.Lock()
 	defer r.index.Unlock()
@@ -40,7 +35,6 @@ func (r *AccountRepository) Save(_ context.Context, account domain.Account) erro
 	return nil
 }
 
-// FindByID returns a snapshot of the account.
 func (r *AccountRepository) FindByID(_ context.Context, id string) (domain.Account, error) {
 	entry, ok := r.lookup(id)
 	if !ok {
@@ -53,22 +47,17 @@ func (r *AccountRepository) FindByID(_ context.Context, id string) (domain.Accou
 	return entry.account, nil
 }
 
-// UpdatePair atomically updates two accounts.
+// UpdatePair atomically updates two accounts. update works on copies that
+// are written back only if it succeeds: both changes are persisted or none.
 //
-// Both accounts are locked for the whole operation and update receives
-// copies of them; the copies are written back only if update succeeds, so
-// either both changes are persisted or none is.
-//
-// Locks are always acquired in ascending ID order. Two concurrent transfers
-// in opposite directions (A->B and B->A) therefore request the locks in the
-// same order and cannot deadlock.
+// Locks are always taken in ascending ID order, so concurrent transfers in
+// opposite directions (A->B and B->A) cannot deadlock.
 func (r *AccountRepository) UpdatePair(
 	_ context.Context,
 	fromID, toID string,
 	update func(from, to *domain.Account) error,
 ) error {
-	// Locking the same mutex twice would deadlock; reject it defensively
-	// even though callers are expected to validate it first.
+	// Locking the same mutex twice would deadlock.
 	if fromID == toID {
 		return domain.ErrSameAccount
 	}

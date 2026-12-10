@@ -1,4 +1,3 @@
-// Command api runs the wallet HTTP service on port 8080.
 package main
 
 import (

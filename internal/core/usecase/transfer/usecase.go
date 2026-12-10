@@ -1,4 +1,3 @@
-// Package transfer implements the transfer use case.
 package transfer
 
 import (
@@ -8,42 +7,33 @@ import (
 	"github.com/pinedadaniel/wallet-service/internal/core/domain"
 )
 
-// Repository is the storage the transfer use case depends on.
 type Repository interface {
-	// UpdatePair applies update to both accounts atomically: either both
-	// modified accounts are persisted or neither is.
+	// UpdatePair must persist both modified accounts or neither.
 	UpdatePair(ctx context.Context, fromID, toID string, update func(from, to *domain.Account) error) error
 }
 
-// IDGenerator provides identifiers for new transfers.
 type IDGenerator interface {
 	NextID() string
 }
 
-// Input holds the data needed to transfer funds.
 type Input struct {
 	FromAccountID string
 	ToAccountID   string
 	Amount        int64
 }
 
-// UseCase moves funds between accounts.
 type UseCase struct {
 	accounts Repository
 	ids      IDGenerator
-	now      func() time.Time
+	now      func() time.Time // injected to make timestamps testable
 }
 
-// New returns a transfer UseCase. now is injected so tests can control the
-// transfer timestamp.
 func New(accounts Repository, ids IDGenerator, now func() time.Time) *UseCase {
 	return &UseCase{accounts: accounts, ids: ids, now: now}
 }
 
-// Execute transfers funds between two accounts.
-//
-// Validation runs in a fixed order that defines which error the caller
-// sees: invalid input first, then missing accounts, then insufficient funds.
+// Execute checks in a fixed order that defines which error the caller sees:
+// invalid input, then missing accounts, then insufficient funds.
 func (uc *UseCase) Execute(ctx context.Context, in Input) (domain.Transfer, error) {
 	if err := domain.ValidateTransfer(in.FromAccountID, in.ToAccountID, in.Amount); err != nil {
 		return domain.Transfer{}, err

@@ -1,4 +1,3 @@
-// Package handler implements the HTTP handlers of the wallet API.
 package handler
 
 import (
@@ -12,22 +11,19 @@ import (
 	"github.com/pinedadaniel/wallet-service/internal/core/domain"
 )
 
-// maxBodyBytes bounds request bodies; every valid payload is far smaller.
-const maxBodyBytes = 1 << 20
+const maxBodyBytes = 1 << 20 // valid payloads are far smaller
 
 type errorResponse struct {
 	Error string `json:"error"`
 }
 
-// NotFound answers unknown routes with a JSON error instead of the default
-// plain-text body, so the API always responds in JSON.
+// NotFound replaces the default plain-text 404 so the API always speaks JSON.
 func NotFound(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusNotFound, errorResponse{Error: "resource not found"})
 }
 
-// decodeJSON reads exactly one JSON value from the request body into dst.
-// Unknown fields are ignored to stay tolerant with clients; trailing data
-// after the value is rejected.
+// decodeJSON ignores unknown fields to stay tolerant with clients, but
+// rejects trailing data after the JSON value.
 func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes))
 
@@ -47,9 +43,8 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 	return nil
 }
 
-// writeError maps an error to its HTTP status. Domain errors expose their
-// message; anything else is reported as a generic internal error so
-// implementation details never leak to clients.
+// writeError exposes only domain error messages; anything else becomes a
+// generic 500 so implementation details never leak to clients.
 func writeError(w http.ResponseWriter, err error) {
 	var domainErr *domain.Error
 	if !errors.As(err, &domainErr) {
@@ -77,8 +72,8 @@ func writeBadRequest(w http.ResponseWriter, err error) {
 	writeJSON(w, http.StatusBadRequest, errorResponse{Error: err.Error()})
 }
 
-// writeJSON encodes the body before writing the header, so an encoding
-// failure can still be reported with a proper status code.
+// writeJSON encodes before writing the header, so an encoding failure can
+// still be reported with the right status code.
 func writeJSON(w http.ResponseWriter, status int, body any) {
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(body); err != nil {

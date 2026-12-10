@@ -9,7 +9,6 @@ import (
 	"github.com/pinedadaniel/wallet-service/internal/core/usecase/transfer"
 )
 
-// TransferUseCase is the transfer behaviour the handler depends on.
 type TransferUseCase interface {
 	Execute(ctx context.Context, in transfer.Input) (domain.Transfer, error)
 }
@@ -39,17 +38,14 @@ func newTransferResponse(t domain.Transfer) transferResponse {
 	}
 }
 
-// TransferHandler serves the transfer endpoints.
 type TransferHandler struct {
 	useCase TransferUseCase
 }
 
-// NewTransferHandler returns a TransferHandler.
 func NewTransferHandler(useCase TransferUseCase) *TransferHandler {
 	return &TransferHandler{useCase: useCase}
 }
 
-// Create handles POST /transfers.
 func (h *TransferHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req createTransferRequest
 	if err := decodeJSON(w, r, &req); err != nil {
