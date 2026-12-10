@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pinedadaniel/wallet-service/internal/controller/http/handler"
-	"github.com/pinedadaniel/wallet-service/internal/controller/http/router"
-	"github.com/pinedadaniel/wallet-service/internal/core/usecase/account"
-	"github.com/pinedadaniel/wallet-service/internal/core/usecase/transfer"
-	"github.com/pinedadaniel/wallet-service/internal/repository/memory"
-	"github.com/pinedadaniel/wallet-service/pkg/idgen"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/controller/http/handler"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/controller/http/router"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/core/usecase/account"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/core/usecase/transfer"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/repository/memory"
+	"github.com/pinedadaniel/wallet-services-periferia/pkg/idgen"
 )
 
 const Addr = ":8080" // fixed by the API contract

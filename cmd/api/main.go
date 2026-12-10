@@ -3,7 +3,7 @@ package main
 import (
 	"log"
 
-	"github.com/pinedadaniel/wallet-service/internal/app"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/app"
 )
 
 func main() {

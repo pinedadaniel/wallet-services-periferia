@@ -5,7 +5,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/pinedadaniel/wallet-service/internal/core/domain"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/core/domain"
 )
 
 // One lock per account, so operations on unrelated accounts never contend.

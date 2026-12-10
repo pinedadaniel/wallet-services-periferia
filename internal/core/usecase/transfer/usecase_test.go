@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pinedadaniel/wallet-service/internal/core/domain"
-	"github.com/pinedadaniel/wallet-service/internal/repository/memory"
-	"github.com/pinedadaniel/wallet-service/pkg/idgen"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/core/domain"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/repository/memory"
+	"github.com/pinedadaniel/wallet-services-periferia/pkg/idgen"
 )
 
 var fixedNow = time.Date(2026, 11, 24, 10, 4, 5, 0, time.FixedZone("COT", -5*60*60))

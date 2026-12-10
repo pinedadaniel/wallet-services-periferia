@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pinedadaniel/wallet-service/internal/core/domain"
-	"github.com/pinedadaniel/wallet-service/internal/core/usecase/transfer"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/core/domain"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/core/usecase/transfer"
 )
 
 type TransferUseCase interface {

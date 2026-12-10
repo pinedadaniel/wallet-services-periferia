@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pinedadaniel/wallet-service/internal/core/domain"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/core/domain"
 )
 
 const maxBodyBytes = 1 << 20 // valid payloads are far smaller

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/pinedadaniel/wallet-service/internal/core/domain"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/core/domain"
 )
 
 func newRepositoryWith(t *testing.T, accounts ...domain.Account) *AccountRepository {

@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/pinedadaniel/wallet-service/internal/core/domain"
-	"github.com/pinedadaniel/wallet-service/internal/core/usecase/account"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/core/domain"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/core/usecase/account"
 )
 
 type AccountUseCase interface {

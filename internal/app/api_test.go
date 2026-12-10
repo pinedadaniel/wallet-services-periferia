@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pinedadaniel/wallet-service/internal/app"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/app"
 )
 
 type accountBody struct {

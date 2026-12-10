@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/pinedadaniel/wallet-service/internal/core/domain"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/core/domain"
 )
 
 type Repository interface {

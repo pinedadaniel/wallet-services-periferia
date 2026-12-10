@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/pinedadaniel/wallet-service/internal/core/domain"
-	"github.com/pinedadaniel/wallet-service/internal/repository/memory"
-	"github.com/pinedadaniel/wallet-service/pkg/idgen"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/core/domain"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/repository/memory"
+	"github.com/pinedadaniel/wallet-services-periferia/pkg/idgen"
 )
 
 func TestCreateAndGet(t *testing.T) {

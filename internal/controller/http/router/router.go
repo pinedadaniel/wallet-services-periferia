@@ -3,7 +3,7 @@ package router
 import (
 	"net/http"
 
-	"github.com/pinedadaniel/wallet-service/internal/controller/http/handler"
+	"github.com/pinedadaniel/wallet-services-periferia/internal/controller/http/handler"
 )
 
 type Handlers struct {
