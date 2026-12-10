@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 
 	"github.com/pinedadaniel/wallet-service/internal/core/domain"
 )
@@ -20,6 +21,16 @@ type errorResponse struct {
 // NotFound replaces the default plain-text 404 so the API always speaks JSON.
 func NotFound(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusNotFound, errorResponse{Error: "resource not found"})
+}
+
+// MethodNotAllowed answers known routes called with an unsupported method.
+func MethodNotAllowed(allowed ...string) http.HandlerFunc {
+	allow := strings.Join(allowed, ", ")
+
+	return func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Allow", allow)
+		writeJSON(w, http.StatusMethodNotAllowed, errorResponse{Error: "method not allowed"})
+	}
 }
 
 // decodeJSON ignores unknown fields to stay tolerant with clients, but

@@ -217,6 +217,39 @@ func TestAPIErrors(t *testing.T) {
 	assertBalance(t, api, to, 0)
 }
 
+func TestUnsupportedMethods(t *testing.T) {
+	api := app.NewHandler()
+	id := createAccount(t, api, "Ana", 100)
+
+	tests := []struct {
+		method    string
+		path      string
+		wantAllow string
+	}{
+		{http.MethodGet, "/accounts", "POST"},
+		{http.MethodDelete, "/accounts/" + id, "GET, HEAD"},
+		{http.MethodPut, "/accounts/" + id, "GET, HEAD"},
+		{http.MethodGet, "/transfers", "POST"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.method+" "+tt.path, func(t *testing.T) {
+			res := call(api, tt.method, tt.path, "")
+
+			assertStatus(t, res, http.StatusMethodNotAllowed)
+			if allow := res.Header().Get("Allow"); allow != tt.wantAllow {
+				t.Errorf("Allow = %q, want %q", allow, tt.wantAllow)
+			}
+			if body := decode[errorBody](t, res); body.Error == "" {
+				t.Error("error message must not be empty")
+			}
+		})
+	}
+
+	// The account must still exist and be reachable with the right method.
+	assertBalance(t, api, id, 100)
+}
+
 func call(api http.Handler, method, path, body string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(method, path, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
