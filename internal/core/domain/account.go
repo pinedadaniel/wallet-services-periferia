@@ -13,13 +13,24 @@ type Account struct {
 	Balance int64
 }
 
-// NewAccount validates the input and builds an account.
-func NewAccount(id, owner string, initialBalance int64) (Account, error) {
+// ValidateAccount checks the rules an account must satisfy on creation.
+// It lets callers reject invalid input before reserving resources such as
+// a new ID.
+func ValidateAccount(owner string, initialBalance int64) error {
 	if strings.TrimSpace(owner) == "" {
-		return Account{}, ErrEmptyOwner
+		return ErrEmptyOwner
 	}
 	if initialBalance < 0 {
-		return Account{}, ErrNegativeInitialBalance
+		return ErrNegativeInitialBalance
+	}
+
+	return nil
+}
+
+// NewAccount validates the input and builds an account.
+func NewAccount(id, owner string, initialBalance int64) (Account, error) {
+	if err := ValidateAccount(owner, initialBalance); err != nil {
+		return Account{}, err
 	}
 
 	return Account{ID: id, Owner: owner, Balance: initialBalance}, nil
